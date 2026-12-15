@@ -44,6 +44,12 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         <span>Language_of_Love — React · Three.js</span>
       </header>
 
+      {/* Subtle creator mark */}
+      <div className="hud-signature" aria-label="Creator signature">
+        <span className="sig-muted">made by </span>
+        <span className="sig-name">Rishi Sharma</span>
+      </div>
+
       {/* Top-Left Telemetry Counter */}
       <aside className="hud-telemetry" aria-label="Telemetry">
         <div className="telemetry-block">

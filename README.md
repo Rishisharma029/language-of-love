@@ -86,3 +86,11 @@ src/
 ├── App.tsx
 └── index.css
 ```
+
+---
+
+## Contributing, Code of Conduct & License
+
+- **Code of Conduct:** Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before contributing or opening discussions.
+- **License:** Distributed under the [MIT License](LICENSE) — © 2026 **Rishi Sharma**.
+

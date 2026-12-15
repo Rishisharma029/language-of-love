@@ -72,6 +72,25 @@ body,
   text-shadow: 0 1px 12px rgba(3, 3, 5, 0.92);
 }
 
+.hud-signature {
+  position: absolute;
+  top: 26px;
+  right: 30px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 12px rgba(3, 3, 5, 0.92);
+  white-space: nowrap;
+}
+
+.sig-muted {
+  color: rgba(243, 238, 240, 0.32);
+}
+
+.sig-name {
+  color: rgba(255, 198, 218, 0.58);
+}
+
 .telemetry-block {
   display: flex;
   flex-direction: column;
@@ -315,6 +334,12 @@ body,
     top: 20px;
     left: 18px;
     gap: 10px;
+  }
+
+  .hud-signature {
+    top: 34px;
+    right: 18px;
+    font-size: 10px;
   }
 
   .telemetry-value {
