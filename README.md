@@ -2,9 +2,11 @@
 
 > *Love has no language, yet every language knows how to express it.*
 
-> **Branch:** `lavender-yellow-lotus` *(Looking for the original Crimson Rose edition? Switch to [`main`](../../tree/main).)*
+> **Branch:** `lavender-yellow-lotus` *(Looking for the original Crimson Rose edition? Switch to [`main`](../../tree/main) or view the [Crimson Rose live demo](https://rishisharma029.github.io/language-of-love/).)*
 
 An interactive 3D generative art experience built with **React, TypeScript, Three.js, and custom GLSL shaders**. A luminous, photorealistically structured **Sacred Lotus (*Nelumbo*)** in **royal-to-pastel lavender and sunlit golden yellow**—complete with 52 pointed boat-shaped petals, a glowing golden stamen heart, 5 calyx sepals, a curved emerald S-stem, and two arched veined leaves—is constructed **entirely out of 22,186 individual typographic instances** of *"I love you"* written across **117 world languages** in their authentic native scripts.
+
+**[Live Interactive Demo (Lavender & Yellow Lotus) on GitHub Pages →](https://rishisharma029.github.io/language-of-love/lotus/)**
 
 <p align="center">
   <img src="docs/screenshots/hero-quote.png" alt="Language of Love — Lavender & Golden-Yellow Lotus Hero Portrait" width="100%" />

@@ -2,14 +2,14 @@
   "name": "language-of-love",
   "private": true,
   "version": "1.0.0",
-  "homepage": "https://rishisharma029.github.io/language-of-love",
+  "homepage": "https://rishisharma029.github.io/language-of-love/lotus/",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist -e lotus -a"
   },
   "dependencies": {
     "react": "^19.0.0",
