@@ -88,7 +88,7 @@ body,
 }
 
 .sig-name {
-  color: rgba(255, 198, 218, 0.58);
+  color: rgba(253, 224, 71, 0.62);
 }
 
 .telemetry-block {
@@ -167,7 +167,7 @@ body,
   padding: 8px 12px;
   border-radius: 8px;
   background: rgba(12, 10, 14, 0.84);
-  border: 1px solid rgba(255, 179, 203, 0.25);
+  border: 1px solid rgba(196, 181, 253, 0.28);
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
   pointer-events: none;
@@ -178,7 +178,7 @@ body,
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 179, 203, 0.82);
+  color: rgba(253, 224, 71, 0.85);
 }
 
 .tooltip-native {
@@ -224,8 +224,8 @@ body,
 
 .timeline-fill {
   height: 100%;
-  background: linear-gradient(90deg, #d9467a 0%, #ff85c0 65%, #ffd6e4 100%);
-  box-shadow: 0 0 10px rgba(255, 133, 192, 0.75);
+  background: linear-gradient(90deg, #8b5cf6 0%, #c084fc 52%, #fde047 100%);
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.72);
   transition: width 0.06s linear;
 }
 
@@ -259,7 +259,7 @@ body,
 }
 
 .phase-btn:hover {
-  color: rgba(255, 214, 228, 0.85);
+  color: rgba(254, 240, 138, 0.88);
 }
 
 .phase-btn.is-reached {
@@ -267,7 +267,7 @@ body,
 }
 
 .phase-btn.is-current {
-  color: rgba(255, 240, 245, 0.96);
+  color: rgba(254, 249, 195, 0.96);
 }
 
 .phase-dot {
@@ -278,8 +278,8 @@ body,
 }
 
 .phase-btn.is-reached .phase-dot {
-  color: #ffb3cb;
-  text-shadow: 0 0 8px rgba(255, 133, 192, 0.85);
+  color: #fde047;
+  text-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
 }
 
 .timeline-right {

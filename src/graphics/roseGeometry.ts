@@ -77,21 +77,23 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-// Botanical petal palette: deep velvety shadow creases -> rich rose -> luminous pastel rims
-const C_VELVET_SHADOW = new THREE.Color('#6b0c2c');
-const C_DEEP_CRIMSON = new THREE.Color('#8c143d');
-const C_WINE_BURGUNDY = new THREE.Color('#b52154');
-const C_VIBRANT_MAGENTA = new THREE.Color('#c83e6b');
-const C_RICH_ROSE = new THREE.Color('#d9467a');
-const C_DUSTY_BLUSH = new THREE.Color('#e86a92');
-const C_PASTEL_PINK = new THREE.Color('#ffb3cb');
-const C_PEACH_BLUSH = new THREE.Color('#ffd6e4');
-const C_WHITE_ROSE = new THREE.Color('#fff0f5');
+// Lavender & Golden-Yellow Sacred Lotus Palette
+const C_LAVENDER_DEEP = new THREE.Color('#5b21b6');
+const C_LAVENDER_ROYAL = new THREE.Color('#7c3aed');
+const C_LAVENDER_MID = new THREE.Color('#a78bfa');
+const C_LAVENDER_SOFT = new THREE.Color('#c4b5fd');
+const C_LAVENDER_MIST = new THREE.Color('#ede9fe');
 
-// Early bud neon-magenta/hot-pink palette
-const C_BUD_NEON_DEEP = new THREE.Color('#8f114b');
-const C_BUD_HOT_PINK = new THREE.Color('#f74799');
-const C_BUD_LIGHT_NEON = new THREE.Color('#ff85c0');
+const C_GOLD_DEEP = new THREE.Color('#ca8a04');
+const C_YELLOW_AMBER = new THREE.Color('#f59e0b');
+const C_YELLOW_SUN = new THREE.Color('#facc15');
+const C_YELLOW_BRIGHT = new THREE.Color('#fde047');
+const C_YELLOW_CREAM = new THREE.Color('#fef9c3');
+
+// Early lotus bud palette (electric lavender sheaths + sunlit yellow glow)
+const C_BUD_LAVENDER_DEEP = new THREE.Color('#6d28d9');
+const C_BUD_LAVENDER = new THREE.Color('#a855f7');
+const C_BUD_YELLOW_GLOW = new THREE.Color('#fde047');
 
 // Stem, calyx & leaf bioluminescent emerald/mint palette
 const C_GREEN_DEEP = new THREE.Color('#065f46');
@@ -121,9 +123,10 @@ interface PetalSpec {
 }
 
 /**
- * High-precision botanical rose petal surface with deep spoon cupping,
- * rolled velvet upper corners (forming classic pointed rose-petal lips),
- * asymmetric spiral twist in the heart, and tapered ovoid bud geometry.
+ * High-precision Sacred Lotus (Nelumbo) petal surface:
+ * slender pointed boat/lanceolate silhouette, deep canoe cupping with subtle central keel,
+ * upward-sweeping lotus apex (never rolled backward like a rose),
+ * and classic pointed flame-shaped lotus bud geometry.
  */
 function evalPetalSurface(
   spec: PetalSpec,
@@ -134,46 +137,42 @@ function evalPetalSurface(
 ): THREE.Vector3 {
   const absU = Math.abs(u);
 
-  // Bud tapers gracefully to a pointed spiral crown; bloom flares into broad obovate rose petal
-  const budWidthProfile = Math.sin(clamp(v, 0.04, 0.99) * Math.PI * 0.9) * (1.0 - 0.36 * v);
+  // Lotus petal silhouette: swells smoothly in lower-mid belly, then tapers gracefully to a crisp pointed apex at v=1
+  const budWidthProfile = Math.sin(clamp(v, 0.03, 0.99) * Math.PI) * Math.pow(1.0 - v * 0.42, 0.75);
   const bloomWidthProfile =
-    Math.pow(Math.sin(clamp(v, 0.02, 1.0) * Math.PI * 0.74), 0.68) *
-    (0.32 + 0.78 * smoothstep(0.0, 0.5, v));
+    Math.sin(Math.pow(clamp(v, 0.02, 0.995), 0.72) * Math.PI) *
+    (0.38 + 0.68 * smoothstep(0.0, 0.32, v));
   const widthProfile = lerp(budWidthProfile, bloomWidthProfile, openAmount);
 
-  // Classic gentle heart/pointed rose petal top contour
-  const topArch = 1.0 + 0.03 * Math.cos(u * Math.PI) - 0.045 * Math.exp(-u * u * 18.0) * smoothstep(0.75, 1.0, v);
+  // Subtle pointed lotus tip extension at center (u=0)
+  const apexPoint = 1.0 + 0.065 * Math.exp(-u * u * 10.0) * smoothstep(0.65, 1.0, v);
 
-  // Subtle broad organic petal wave along upper rim
-  const ruffleFactor = smoothstep(0.55, 1.0, v) * openAmount;
+  // Very gentle natural lotus edge undulation
+  const ruffleFactor = smoothstep(0.45, 0.92, v) * openAmount;
   const ruffle =
     Math.sin(u * Math.PI * spec.ruffleFreq + spec.seed * 6.283) *
     spec.ruffleAmp *
     ruffleFactor;
 
-  const halfW = spec.width * 0.5 * widthProfile * lerp(0.52, 1.0, openAmount);
-  // Subtle organic asymmetry so petals feel grown, not stamped
-  const localX = u * halfW + spec.asymBias * Math.sin(v * Math.PI) * 0.06 * openAmount;
+  const halfW = spec.width * 0.5 * widthProfile * lerp(0.55, 1.0, openAmount);
+  const localX = u * halfW + spec.asymBias * Math.sin(v * Math.PI) * 0.045 * openAmount;
 
-  // Tapered teardrop rosebud closure
-  const budBelly = Math.sin(v * Math.PI) * (0.14 + 0.11 * spec.layerNorm);
-  const budConverge = -Math.pow(v, 1.52) * (0.38 + 0.34 * spec.layerNorm);
-  const budShape = (1.0 - openAmount) * (budBelly + budConverge - 0.09 * absU * absU * v);
+  // Classic pointed lotus bud closure: plump base tapering smoothly to a crisp flame tip
+  const budBelly = Math.sin(v * Math.PI * 0.92) * (0.20 + 0.14 * spec.layerNorm);
+  const budConverge = -Math.pow(v, 1.38) * (0.44 + 0.36 * spec.layerNorm);
+  const budShape = (1.0 - openAmount) * (budBelly + budConverge - 0.08 * absU * absU * v);
 
-  // Deep spoon-shaped bowl across width & length
-  const cup = -spec.cupDepth * (1.0 - u * u * 0.85) * Math.sin(v * Math.PI * 0.88);
+  // Deep boat/canoe cupping + subtle central lotus keel ridge
+  const keel = 0.032 * Math.exp(-absU * 4.5) * Math.sin(v * Math.PI);
+  const cup = -spec.cupDepth * (1.0 - u * u * 0.92) * Math.sin(v * Math.PI * 0.94) - keel;
 
-  // Velvet lip curl: gentle outward curl on top rim without plunging tips below petal base
-  const upperMask = Math.pow(smoothstep(0.62, 1.0, v), 1.65);
-  const cornerMask = smoothstep(0.42, 0.96, absU) * smoothstep(0.58, 0.98, v);
-  const curl =
-    openAmount *
-    (spec.curlBack * upperMask * (0.72 + 0.28 * (1.0 - absU)) +
-      spec.cornerCurl * cornerMask);
+  // Lotus petals sweep gently UPWARD/INWARD at the pointed tip rather than rolling backward
+  const tipMask = Math.pow(smoothstep(0.55, 1.0, v), 1.6);
+  const tipLift = -spec.curlBack * openAmount * tipMask;
 
-  const heightScaled = spec.height * lerp(0.84, 1.0, openAmount);
-  const localY = heightScaled * v * topArch - curl * 0.18;
-  const localZ = cup + curl + budShape + ruffle;
+  const heightScaled = spec.height * lerp(0.86, 1.0, openAmount);
+  const localY = heightScaled * v * apexPoint;
+  const localZ = cup + tipLift + budShape + ruffle;
 
   const tilt = lerp(spec.budTilt, spec.bloomTilt, openAmount);
   const cosT = Math.cos(tilt);
@@ -252,8 +251,8 @@ function evalLeafSurface(
     (1.0 - 0.16 * v);
 
   const serration = 1.0 + 0.035 * Math.sin(v * 24.0) * smoothstep(0.15, 0.9, v);
-  const leafLen = 1.52;
-  const leafMaxHalfW = 0.56;
+  const leafLen = 1.56;
+  const leafMaxHalfW = 0.66;
 
   const localX = u * leafMaxHalfW * widthProfile * serration * (0.2 + 0.8 * openAmount);
   const archOut = v * leafLen;
@@ -437,7 +436,7 @@ export function buildRoseGeometryBuffers(
   };
 
   // =========================================================================
-  // 1. 52 SCULPTED ROSE PETALS (19,200 instances, Fibonacci 137.508°)
+  // 1. 52 SCULPTED LOTUS PETALS & GOLDEN STAMEN CROWN (19,200 instances, Fibonacci 137.508°)
   // =========================================================================
   const NUM_PETALS = 52;
   const GOLDEN_ANGLE = 137.50776405 * (Math.PI / 180);
@@ -448,22 +447,24 @@ export function buildRoseGeometryBuffers(
     const t = i / (NUM_PETALS - 1);
     const angle = i * GOLDEN_ANGLE;
 
-    const baseRadius = lerp(0.04, 0.46, Math.pow(t, 1.15));
-    // Step baseY cleanly so petals cradle upward like a sculptural rose chalice
-    const baseY = lerp(0.16, -0.16, Math.pow(t, 0.88));
-    const width = lerp(0.44, 1.78, Math.pow(t, 0.66));
-    const height = lerp(1.02, 1.88, Math.pow(t, 0.56));
+    // Lotus receptacle sits slightly broader at center so golden stamen crown radiates openly
+    const baseRadius = lerp(0.10, 0.48, Math.pow(t, 1.05));
+    const baseY = lerp(0.12, -0.18, Math.pow(t, 0.88));
+    // Slender upright golden heart petals -> graceful broad boat-shaped lotus outer petals
+    const width = lerp(0.30, 1.28, Math.pow(t, 0.58));
+    const height = lerp(0.92, 2.02, Math.pow(t, 0.55));
 
-    const budTilt = lerp(0.04, 0.22, t);
-    // Upward-cupped garden rose proportions: inner spiral (0.12..0.38), mid-crown (0.40..0.72), outer petals (0.74..0.98 rad = 56 deg!)
-    const bloomTilt = lerp(0.12, 0.98, Math.pow(t, 0.86));
-    const cupDepth = lerp(0.16, 0.30, Math.sin(t * Math.PI * 0.85));
-    const curlBack = lerp(0.03, 0.24, smoothstep(0.25, 1.0, t));
-    const cornerCurl = lerp(0.01, 0.16, smoothstep(0.30, 1.0, t));
-    const ruffleFreq = lerp(0.8, 1.4, t);
-    const ruffleAmp = lerp(0.005, 0.028, smoothstep(0.35, 1.0, t));
-    const spiralTwist = lerp(0.55, 0.04, smoothstep(0.0, 0.42, t));
-    const asymBias = (rand() - 0.5) * 1.4;
+    const budTilt = lerp(0.03, 0.20, t);
+    // Sacred lotus bloom posture: golden core upright (0.08..0.34), mid chalice (0.36..0.82), outer petals spread gracefully (0.85..1.24 rad)
+    const bloomTilt = lerp(0.08, 1.24, Math.pow(t, 0.85));
+    const cupDepth = lerp(0.14, 0.32, Math.sin(t * Math.PI * 0.88));
+    // Upward lotus tip lift instead of rose backward curl
+    const curlBack = lerp(0.06, 0.28, smoothstep(0.18, 1.0, t));
+    const cornerCurl = 0.0;
+    const ruffleFreq = lerp(0.6, 1.2, t);
+    const ruffleAmp = lerp(0.004, 0.020, smoothstep(0.35, 1.0, t));
+    const spiralTwist = lerp(0.16, 0.02, smoothstep(0.0, 0.42, t));
+    const asymBias = (rand() - 0.5) * 1.1;
 
     const spec: PetalSpec = {
       index: i,
@@ -528,41 +529,58 @@ export function buildRoseGeometryBuffers(
         tmpBloomQuat
       );
 
-      // Strong per-petal base-shadow to luminous-rim gradient so each petal reads distinctly!
+      // Lavender & Golden-Yellow Sacred Lotus shading:
+      // Inner stamen & heart (tLayer < 0.28): luminous golden-yellow & saffron-amber
+      // Mid-crown (0.28..0.64): sunlit butter-yellow blending through cream into soft lavender tips
+      // Outer petals (0.64..1.0): rich royal-to-pastel lavender petals traced with golden-yellow rims!
       const vShadow = smoothstep(0.05, 0.55, v);
-      const edgeRim = isRim ? 1.0 : smoothstep(0.62, 1.0, v) * (0.5 + 0.5 * Math.abs(u));
+      const edgeRim = isRim ? 1.0 : smoothstep(0.65, 1.0, v) * (0.5 + 0.5 * Math.abs(u));
 
-      if (tLayer < 0.30) {
+      if (tLayer < 0.28) {
         tmpColor
-          .copy(C_VELVET_SHADOW)
-          .lerp(C_DEEP_CRIMSON, vShadow * 0.82)
-          .lerp(C_WINE_BURGUNDY, (tLayer / 0.30) * vShadow)
-          .lerp(C_RICH_ROSE, edgeRim * 0.72);
-      } else if (tLayer < 0.66) {
-        const midT = (tLayer - 0.30) / 0.36;
-        tmpColor
-          .copy(C_DEEP_CRIMSON)
-          .lerp(C_VIBRANT_MAGENTA, 0.32 + 0.68 * vShadow)
-          .lerp(C_DUSTY_BLUSH, midT * vShadow)
-          .lerp(C_PASTEL_PINK, edgeRim * 0.78);
+          .copy(C_GOLD_DEEP)
+          .lerp(C_YELLOW_AMBER, vShadow * 0.78)
+          .lerp(C_YELLOW_SUN, (0.35 + 0.65 * (tLayer / 0.28)) * vShadow)
+          .lerp(C_YELLOW_BRIGHT, edgeRim * 0.78)
+          .lerp(C_YELLOW_CREAM, isRim ? 0.55 : smoothstep(0.82, 1.0, v) * 0.45);
+      } else if (tLayer < 0.64) {
+        const midT = (tLayer - 0.28) / 0.36;
+        // Blend cleanly through bright cream so yellow and lavender stay pure and luminous (never muddy)
+        if (v < 0.52) {
+          tmpColor
+            .copy(C_YELLOW_AMBER)
+            .lerp(C_YELLOW_BRIGHT, v / 0.52)
+            .lerp(C_LAVENDER_SOFT, midT * 0.45 * (v / 0.52));
+        } else {
+          const upperT = (v - 0.52) / 0.48;
+          tmpColor
+            .copy(C_YELLOW_CREAM)
+            .lerp(C_LAVENDER_SOFT, 0.45 + 0.55 * midT * upperT)
+            .lerp(C_LAVENDER_MIST, upperT * 0.45);
+        }
+        if (isRim) {
+          tmpColor.lerp(C_YELLOW_BRIGHT, 0.58).lerp(C_YELLOW_CREAM, 0.35);
+        }
       } else {
-        const outT = (tLayer - 0.66) / 0.34;
+        const outT = (tLayer - 0.64) / 0.36;
         tmpColor
-          .copy(C_WINE_BURGUNDY)
-          .lerp(C_RICH_ROSE, 0.38 + 0.62 * vShadow)
-          .lerp(C_PASTEL_PINK, (0.42 + 0.58 * outT) * vShadow)
-          .lerp(C_PEACH_BLUSH, edgeRim * 0.78)
-          .lerp(C_WHITE_ROSE, isRim ? 0.65 * outT : smoothstep(0.84, 1.0, v) * outT * 0.48);
-      }
-
-      if (isRim) {
-        tmpColor.lerp(tLayer < 0.32 ? C_PASTEL_PINK : C_WHITE_ROSE, 0.38 + 0.35 * tLayer);
+          .copy(C_LAVENDER_DEEP)
+          .lerp(C_LAVENDER_ROYAL, 0.35 + 0.65 * vShadow)
+          .lerp(C_LAVENDER_MID, (0.35 + 0.65 * outT) * vShadow)
+          .lerp(C_LAVENDER_SOFT, smoothstep(0.35, 0.85, v) * 0.75)
+          .lerp(C_LAVENDER_MIST, smoothstep(0.72, 1.0, v) * outT * 0.42);
+        if (isRim) {
+          // Luminous sunlit yellow-gold edge halo around every outer lavender petal
+          tmpColor.copy(C_YELLOW_BRIGHT).lerp(C_YELLOW_CREAM, 0.45 * outT);
+        } else if (edgeRim > 0.35) {
+          tmpColor.lerp(C_YELLOW_CREAM, (edgeRim - 0.35) * 0.48);
+        }
       }
 
       tmpBudCol
-        .copy(C_BUD_NEON_DEEP)
-        .lerp(C_BUD_HOT_PINK, (0.3 + 0.7 * tLayer) * vShadow)
-        .lerp(C_BUD_LIGHT_NEON, edgeRim * 0.62);
+        .copy(tLayer < 0.35 ? C_YELLOW_AMBER : C_BUD_LAVENDER_DEEP)
+        .lerp(tLayer < 0.35 ? C_BUD_YELLOW_GLOW : C_BUD_LAVENDER, vShadow * 0.85)
+        .lerp(C_BUD_YELLOW_GLOW, isRim ? 0.85 : edgeRim * 0.55);
 
       const baseQScale = isRim
         ? lerp(0.030, 0.044, tLayer) * (0.9 + 0.2 * rand())

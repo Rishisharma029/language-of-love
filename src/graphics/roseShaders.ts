@@ -201,10 +201,10 @@ export const ROSE_FRAGMENT_SHADER = /* glsl */ `
       float matureBlend = smoothstep(0.08, 0.72, uBloomProgress);
       baseCol = mix(vBudColor, vColor, matureBlend);
 
-      // Preserve rich glowing crimson spiral heart -> luminous blush on outer petals
-      float coreDepth = mix(0.92, 1.06, smoothstep(0.0, 0.88, vLayerIndex));
+      // Preserve luminous golden-yellow lotus heart -> iridescent lavender & gold-rimmed outer petals
+      float coreDepth = mix(0.95, 1.06, smoothstep(0.0, 0.88, vLayerIndex));
       baseCol *= coreDepth;
-      baseCol += vec3(0.16, 0.09, 0.12) * fresnel * (0.4 + 0.6 * vLayerIndex);
+      baseCol += vec3(0.15, 0.13, 0.11) * fresnel * (0.4 + 0.6 * vLayerIndex);
     } else {
       baseCol = baseCol * 1.38 + vec3(0.08, 0.24, 0.17) * fresnel;
     }
